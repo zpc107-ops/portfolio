@@ -1,0 +1,196 @@
+---
+import "@fontsource/schibsted-grotesk/500.css";
+import "@fontsource/schibsted-grotesk/700.css";
+import "@fontsource/schibsted-grotesk/800.css";
+import "@fontsource-variable/source-serif-4";
+import "../styles/global.css";
+import {
+  person,
+  hero,
+  diagnosis,
+  experience,
+  projects,
+  principles,
+  education,
+  seo,
+} from "../content";
+
+const title = `${person.fullName} | ${person.role}`;
+const description = seo.description;
+const canonical = new URL("/", Astro.site).href;
+const ogImage = new URL("/og.png", Astro.site).href;
+
+// Structured data: tells Google and AI search engines who this page is about.
+const sameAs = [person.linkedin, person.github].filter((u) => u && !u.includes("your-profile"));
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: canonical,
+  name: title,
+  description,
+  inLanguage: "en",
+  mainEntity: {
+    "@type": "Person",
+    name: person.fullName,
+    jobTitle: person.role,
+    description: seo.personSummary,
+    url: canonical,
+    image: ogImage,
+    sameAs,
+    address: { "@type": "PostalAddress", addressLocality: "Herzliya", addressCountry: "IL" },
+    knowsAbout: seo.knowsAbout,
+    knowsLanguage: ["en", "he"],
+    alumniOf: [
+      { "@type": "CollegeOrUniversity", name: "Reichman University" },
+      { "@type": "CollegeOrUniversity", name: "Hebrew University of Jerusalem" },
+    ],
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      name: "Microsoft Azure Fundamentals (AZ-900)",
+      credentialCategory: "certification",
+      recognizedBy: { "@type": "Organization", name: "Microsoft" },
+    },
+  },
+};
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${person.name}, ${person.role}: ${hero.headline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="topbar wrap">
+      <a class="mark" href="#main">{person.name}</a>
+      <nav aria-label="Sections">
+        <a href="#experience">Experience</a>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <div class="hero-text">
+          <p class="who">{seo.personSummary}</p>
+          <h1>{hero.headline}</h1>
+          <p class="intro">{hero.intro}</p>
+          <div class="actions">
+            <a class="btn primary" href={`mailto:${person.email}`}>Email me</a>
+            <a class="btn" href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+            {person.cvUrl && <a class="btn" href={person.cvUrl}>Download CV</a>}
+          </div>
+        </div>
+
+        <figure class="trace" aria-label="A worked example of how I diagnose a delivery problem">
+          <figcaption>A real example from KMS Lighthouse</figcaption>
+          <ol>
+            <li class="step">
+              <span class="k">The symptom</span>
+              <span class="v">{diagnosis.symptom}</span>
+            </li>
+            <li class="step assumed">
+              <span class="k">The obvious explanation</span>
+              <span class="v"><s>{diagnosis.assumed}</s></span>
+            </li>
+            <li class="step actual">
+              <span class="k">What was actually going on</span>
+              <span class="v"><mark>{diagnosis.actual}</mark></span>
+            </li>
+            <li class="step">
+              <span class="k">What I did</span>
+              <span class="v small">{diagnosis.action}</span>
+            </li>
+          </ol>
+        </figure>
+      </section>
+
+      <section id="experience" class="block wrap" aria-labelledby="exp-h">
+        <h2 id="exp-h">Experience</h2>
+        <ol class="timeline">
+          {experience.map((job) => (
+            <li>
+              <p class="period">{job.period}</p>
+              <div>
+                <h3>{job.title}<span class="org">, {job.org}</span></h3>
+                <ul>
+                  {job.points.map((p) => <li>{p}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="block wrap" aria-labelledby="how-h">
+        <h2 id="how-h">How I work</h2>
+        <div class="principles">
+          {principles.map((p) => (
+            <div>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="work" class="block wrap" aria-labelledby="work-h">
+        <h2 id="work-h">Work</h2>
+        <ul class="projects">
+          {projects.map((pr) => (
+            <li>
+              <div class="p-head">
+                <h3>{pr.name}</h3>
+                <p class="stack">{pr.stack.join(", ")}</p>
+              </div>
+              <p>{pr.summary}</p>
+              {pr.link ? (
+                <a class="link" href={pr.link} target="_blank" rel="noopener">{pr.linkLabel}</a>
+              ) : (
+                pr.linkLabel && <p class="note">{pr.linkLabel}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="block wrap" aria-labelledby="edu-h">
+        <h2 id="edu-h">Education and courses</h2>
+        <ul class="edu">
+          {education.map((e) => (
+            <li><strong>{e.title}</strong><span>{e.org}</span></li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer id="contact" class="contact">
+      <div class="wrap">
+        <h2>Let's talk about your next release.</h2>
+        <p>I'm looking for TPM, release management and delivery roles at companies that are scaling their processes.</p>
+        <a class="big" href={`mailto:${person.email}`}>{person.email}</a>
+        <p class="links">
+          <a href={person.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          <a href={person.github} target="_blank" rel="noopener">GitHub</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
